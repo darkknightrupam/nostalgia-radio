@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette — warm amber dial glow against deep indigo night,
+     a cool "on-air" teal as the second, sparing accent. */
+  --color-night: #0b1220;
+  --color-night-deep: #060a13;
+  --color-cream: #f4ecd8;
+  --color-cream-dim: #cfc6b0;
+  --color-accent: #e8a33d;
+  --color-accent-soft: #f3c47a;
+  --color-accent-deep: #b96a1e;
+  --color-static: #6fd6c4;
+
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-body: "Inter", "Helvetica Neue", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+
+  --animate-spin-slow: spin 8s linear infinite;
+  --animate-blink: blink 1s step-end infinite;
+  --animate-breathe: breathe 4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.04);
+  }
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--color-night);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1) Fixed background, swaps orientation via media query */
+.hero-bg {
+  position: fixed;
+  inset: 0;
+  background-image: url("/bg/scene-wide.png");
+  background-color: var(--color-night-deep);
+}
+
+@media (orientation: portrait) {
+  .hero-bg {
+    background-image: url("/bg/scene-tall.png");
+  }
+}
+
+/* 2) Grain overlay — feTurbulence data URI, blended over the scene */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Glass recipe for the player — a flat white/10 fill reads as a grey
+   slab, not glass, so it's built from a gradient + heavy blur + a
+   crisp inner top-edge highlight instead. */
+.glass-pill {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background-image: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.15),
+    rgb(255 255 255 / 0.055)
+  );
+  backdrop-filter: blur(48px) saturate(1.7);
+  -webkit-backdrop-filter: blur(48px) saturate(1.7);
+  box-shadow:
+    0 16px 48px -12px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.vinyl-spin {
+  animation: spin 8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Seek bar accent glow */
+.seek-fill-glow {
+  box-shadow: 0 0 10px 1px color-mix(in oklab, var(--color-accent) 70%, transparent);
+}
+
+/* Ambient breathing glow beneath the player while a track is playing */
+.player-glow {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--color-accent) 55%, transparent),
+    transparent 70%
+  );
+  filter: blur(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-spin,
+  .player-glow,
+  .animate-blink {
+    animation: none !important;
+  }
+}
